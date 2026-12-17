@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: opsmind-ai
+    runtime: python
+    plan: free
+    buildCommand: |
+      pip install -r backend/requirements.txt
+      cd frontend && npm ci && npm run build
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SERVE_STATIC_FRONTEND
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./opsmind.db
+      - key: GROQ_PRIMARY_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FALLBACK_MODEL
+        value: qwen/qwen3-32b
+      - key: HINDSIGHT_API_URL
+        value: https://api.hindsight.ai
+      - key: HINDSIGHT_BANK_ID
+        value: opsmind-incidents
+      - key: GROQ_API_KEY
+        sync: false
+      - key: HINDSIGHT_API_KEY
+        sync: false
